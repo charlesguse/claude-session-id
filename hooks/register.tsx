@@ -50,23 +50,27 @@ function shortId(): string {
   return id.startsWith('session_') ? '…' + id.slice(-8) : id.slice(0, 8)
 }
 
-// A variable counts as set unless it is missing, empty, 0 or false, or its
-// read fails. Takes the read itself: $.env.get needs a literal name.
-async function isEnvOn(read: () => Promise<string | undefined>): Promise<boolean> {
+// A flag as Claude Code reads it: true for 1/true/yes/on, false for
+// 0/false/no/off, and undefined when it is missing, unrecognised or its read
+// fails. Takes the read itself: $.env.get needs a literal name.
+async function readFlag(read: () => Promise<string | undefined>): Promise<boolean | undefined> {
   try {
     const v = ((await read()) ?? '').trim().toLowerCase()
-    return v !== '' && v !== '0' && v !== 'false'
+    if (['1', 'true', 'yes', 'on'].includes(v)) return true
+    if (['0', 'false', 'no', 'off'].includes(v)) return false
+    return undefined
   } catch {
-    return false
+    return undefined
   }
 }
 
 // Whether a click on the band reaches the mod. The terminal hears the mouse
 // only in its fullscreen renderer (`/tui fullscreen`), and only while the
 // person hasn't turned mouse input off. The desktop app always hears clicks.
+// A viewport that doesn't say which renderer it is keeps the buttons.
 function canClick(e: any): boolean {
   if (e?.surface !== 'terminal') return true
-  return e.viewport?.isFullscreen === true && !isMouseOff
+  return e.viewport?.isFullscreen !== false && !isMouseOff
 }
 
 async function copy($: any, text: string, surface?: string) {
@@ -97,9 +101,11 @@ export const register: Register = (on, options) => {
 
   on('session.start', async ($, e, next) => {
     id = await findId($, e)
-    isMouseOff =
-      (await isEnvOn(() => $.env.get('CLAUDE_CODE_DISABLE_MOUSE'))) ||
-      (await isEnvOn(() => $.env.get('CLAUDE_CODE_DISABLE_MOUSE_CLICKS')))
+    // As Claude Code decides: CLAUDE_CODE_DISABLE_MOUSE wins whenever it is
+    // set either way, and CLAUDE_CODE_DISABLE_MOUSE_CLICKS counts only if not.
+    const mouse = await readFlag(() => $.env.get('CLAUDE_CODE_DISABLE_MOUSE'))
+    const clicks = await readFlag(() => $.env.get('CLAUDE_CODE_DISABLE_MOUSE_CLICKS'))
+    isMouseOff = mouse ?? clicks ?? false
     await $.command.register({
       name: 'session-id',
       description: 'Print the session id (copy: also copy it; resume: copy the resume command)',
