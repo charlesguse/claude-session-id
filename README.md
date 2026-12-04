@@ -6,11 +6,12 @@ to run `/status` to find it. `/status` can't run mid-turn, and this mod still wo
 ## What it adds
 
 - **A band above the prompt** that shows `Session ID: <id>` and a `⧉` button
-  that copies the id. An optional `>_` button copies the resume command,
-  `claude --resume <id>`.
+  that copies the id. An optional `>_` button copies the resume command:
+  `claude --resume <id>`, or `claude --teleport <id>` in a cloud session.
 
   The band always stays one row. As the window narrows it drops the
-  `Session ID:` label, and then shows only the first 8 characters. The buttons
+  `Session ID:` label, and then shows a short form: the first 8 characters, or the last 8 of a
+  cloud id. The buttons
   still copy the full id.
 - **A right-click menu item** in the desktop app, *Copy Session ID*, plus an
   optional *Copy resume command*.
@@ -53,9 +54,13 @@ In the desktop app, click **+** next to the prompt box, then **Plugins**, then
 
 ## Notes
 
-The id comes from the session's transcript file name. The mod has been tested
-in the desktop app's local sessions. Other surfaces, such as the terminal, VS
-Code and cloud sessions, are not tested yet.
+In a cloud session the id is the one in the session's URL,
+`session_…`, and the resume command is `claude --teleport` with it.
+Everywhere else the id is the transcript file's name, the id
+`claude --resume` takes.
+
+The mod has been tested in the desktop app's local sessions and in cloud
+sessions. The terminal and VS Code are not tested yet.
 
 ## License
 
