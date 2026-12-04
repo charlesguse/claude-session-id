@@ -9,10 +9,23 @@ function engine(on: any, remote: string | undefined) {
   on('command.register', () => ({ value: { command: 'session-id' } }))
   on('ui.status', () => ({ value: {} }))
   on('session.start', (_: any, e: any) => ({ cwd: e.cwd }))
-  on('env.get', () => ({ value: remote }))
+  on('env.get', (_: any, e: any) => ({
+    value: e.name === 'CLAUDE_CODE_REMOTE_SESSION_ID' ? remote : undefined,
+  }))
   on('session.info', () => ({
     value: { transcriptPath: `/root/.claude/projects/-x/${UUID}.jsonl` },
   }))
+}
+
+// Stands for the clipboard: every text the mod copies.
+function copies(on: any): string[] {
+  const copied: string[] = []
+  on('ui.copy', (_: any, e: any) => {
+    copied.push(e.text)
+    return { value: { isCopied: true } }
+  })
+  on('ui.toast', () => ({ value: {} }))
+  return copied
 }
 
 async function shown($: any, args = ''): Promise<string | undefined> {
@@ -48,16 +61,16 @@ test('a local session shows the transcript id', async ($, on) => {
 
 test('a cloud session copies the teleport command', async ($, on) => {
   engine(on, CSE)
-  on('ui.copy', () => ({ value: { isCopied: true } }))
-  on('ui.toast', () => ({ value: {} }))
+  const copied = copies(on)
   expect(await shown($, 'resume')).toBe('`claude --teleport ' + SESSION + '` (copied)')
+  expect(copied).toEqual(['claude --teleport ' + SESSION])
 })
 
 test('a local session copies the resume command', async ($, on) => {
   engine(on, undefined)
-  on('ui.copy', () => ({ value: { isCopied: true } }))
-  on('ui.toast', () => ({ value: {} }))
+  const copied = copies(on)
   expect(await shown($, 'resume')).toBe('`claude --resume ' + UUID + '` (copied)')
+  expect(copied).toEqual(['claude --resume ' + UUID])
 })
 
 test('a narrow band tells cloud sessions apart', async ($, on) => {
@@ -70,4 +83,26 @@ test('a narrow band tells cloud sessions apart', async ($, on) => {
 test('a narrow band shows a local id by its first group', async ($, on) => {
   engine(on, undefined)
   expect(await band($, 30)).toBe('8a2f0792')
+})
+
+test('a remote id of another form falls back to the transcript id', async ($, on) => {
+  engine(on, 'something-else')
+  expect(await shown($)).toBe('`' + UUID + '`')
+})
+
+test('the band buttons copy the full id and the resume command', { options: { showBandResume: true } }, async ($, on) => {
+  engine(on, CSE)
+  const copied = copies(on)
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+  const ui = await $.ui.mount({
+    plugin: 'session-id',
+    surface: 'desktop',
+    component: 'AbovePrompt',
+    props: {},
+    viewport: { columns: 30, rows: 40 },
+  })
+  await ui.press({ key: 'copy' })
+  await ui.press({ key: 'copy-resume' })
+  await ui.unmount()
+  expect(copied).toEqual([SESSION, 'claude --teleport ' + SESSION])
 })
