@@ -53,9 +53,12 @@ In the desktop app, click **+** next to the prompt box, then **Plugins**, then
 
 ## Notes
 
-The id comes from the session's transcript file name. The mod has been tested
-in the desktop app's local sessions. Other surfaces, such as the terminal, VS
-Code and cloud sessions, are not tested yet.
+In a cloud session the id is the one in the session's URL,
+`session_…`. Everywhere else it is the transcript file's name, the id
+`claude --resume` takes.
+
+The mod has been tested in the desktop app's local sessions and in cloud
+sessions. The terminal and VS Code are not tested yet.
 
 ## License
 
