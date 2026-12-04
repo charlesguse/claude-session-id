@@ -1,7 +1,8 @@
 {
   "name": "session-id",
-  "version": "0.3.2",
-  "description": "Shows the session id above the prompt, with buttons to copy the id or the resume command.",
+  "displayName": "Session ID",
+  "version": "0.3.3",
+  "description": "Shows the session ID above the prompt, with buttons to copy the ID or the resume command.",
   "author": {
     "name": "Charlie Guse"
   },
@@ -10,7 +11,7 @@
     "showBand": {
       "type": "boolean",
       "title": "Show the band above the prompt",
-      "description": "A row with the session id and a copy button.",
+      "description": "A row with the session ID and a copy button.",
       "default": true
     },
     "showBandResume": {
