@@ -1,0 +1,110 @@
+import type { Register } from 'claude-code'
+
+const GLYPH = '⧉' // copy-like icon
+const TERMINAL = '>_' // terminal prompt: copies the resume command
+
+let id = ''
+
+// The session id is the transcript file's name; session.start's own
+// session_id is the fallback.
+async function findId($: any, e: any): Promise<string> {
+  try {
+    const info = await $.session.info()
+    const m = /([0-9a-f-]{36})\.jsonl$/i.exec(info.transcriptPath ?? '')
+    if (m?.[1]) return m[1]
+  } catch {}
+  return e?.session_id ?? ''
+}
+
+async function copy($: any, text: string, surface?: string) {
+  const r = await $.ui.copy({ text, surface })
+  await $.ui.toast(r.isCopied ? 'Copied' : `Copy failed: ${r.reason}`)
+}
+
+// What the band shows for a width in cells: the full label, then the id
+// alone, then its first 8 characters.
+function bandText(columns: number | undefined, buttons: number): string {
+  if (columns === undefined) return `Session ID: ${id}`
+  // Each button with its padding and a margin, and a 30% allowance: the app's
+  // cell count ran wider than the room a slim desktop window really had.
+  const room = Math.floor(columns * 0.7) - 6 * buttons
+  const full = `Session ID: ${id}`
+  if (room >= full.length) return full
+  if (room >= id.length) return id
+  // Short form: the first 8 characters, the id's first group, as git does.
+  return id.slice(0, 8)
+}
+
+export const register: Register = (on, options) => {
+  // Each option defaults to its manifest default when unset.
+  const showBand = options?.showBand !== false
+  const showMenuItem = options?.showMenuItem !== false
+  const showResumeItem = options?.showResumeItem === true
+  const showBandResume = options?.showBandResume === true
+  const copyOnCommand = options?.copyOnCommand === true
+
+  on('session.start', async ($, e, next) => {
+    id = await findId($, e)
+    await $.command.register({
+      name: 'session-id',
+      description: 'Print the session id (copy: also copy it; resume: copy the resume command)',
+    })
+    $.ui.status(undefined)
+    return next(e)
+  })
+
+  // Slash command: prints for the person only, the model never reads it.
+  on('command.run', { command: 'session-id' }, async ($, e) => {
+    const arg = (e.args ?? '').trim()
+    const isResume = arg === 'resume'
+    const isCopy = isResume || copyOnCommand || arg === 'copy'
+    if (isCopy) await copy($, isResume ? `claude --resume ${id}` : id)
+    const shown = isResume ? `claude --resume ${id}` : id
+    return {
+      text: id ? `\`${shown}\`${isCopy ? ' (copied)' : ''}` : 'not found',
+      isTextDisplayOnly: true,
+    }
+  })
+
+  // Band above the prompt: always one row, shrinking with the width.
+  on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
+    if (!showBand || !id || e.props.hasSurvey) return next(e)
+    const { Box, Button, Text } = $.ui.resolve(e)
+    return (
+      <Box>
+        <Text dimColor wrap="truncate-end">
+          {bandText(e.viewport?.columns, showBandResume ? 2 : 1)}{' '}
+        </Text>
+        <Button key="copy" label={GLYPH} onPress={(p: any) => copy($, id, p.surface)} />
+        {showBandResume && (
+          <Button
+            key="copy-resume"
+            label={TERMINAL}
+            onPress={(p: any) => copy($, `claude --resume ${id}`, p.surface)}
+          />
+        )}
+      </Box>
+    )
+  })
+
+  // Right-click menu rows.
+  on('ui.render', { component: 'ContextMenu' }, async ($, e, next) => {
+    if (!showMenuItem || !id) return next(e)
+    const { Box, Button } = $.ui.resolve(e)
+    return (
+      <Box flexDirection="column">
+        <Button key="copy-id" onPress={(p: any) => copy($, id, p.surface)}>
+          Copy Session ID
+        </Button>
+        {showResumeItem && (
+          <Button
+            key="copy-resume"
+            onPress={(p: any) => copy($, `claude --resume ${id}`, p.surface)}
+          >
+            Copy resume command
+          </Button>
+        )}
+      </Box>
+    )
+  })
+}

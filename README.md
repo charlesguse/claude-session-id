@@ -1,0 +1,62 @@
+# session-id
+
+A Claude Code mod that keeps the current session id in view, so you don't have
+to run `/status` to find it. `/status` can't run mid-turn, and this mod still works then.
+
+## What it adds
+
+- **A band above the prompt** that shows `Session ID: <id>` and a `⧉` button
+  that copies the id. An optional `>_` button copies the resume command,
+  `claude --resume <id>`.
+
+  The band always stays one row. As the window narrows it drops the
+  `Session ID:` label, and then shows only the first 8 characters. The buttons
+  still copy the full id.
+- **A right-click menu item** in the desktop app, *Copy Session ID*, plus an
+  optional *Copy resume command*.
+- **`/session-id`** prints the id for you only. The model never sees it, and it
+  costs no tokens. `/session-id copy` also copies the id, and
+  `/session-id resume` copies the resume command.
+
+## Settings
+
+The band and the menu item are on by default. The resume extras and copy-on-command are off. You can change these when
+you install the mod or later in the plugin's settings.
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `showBand` | on | The band above the prompt |
+| `showBandResume` | off | The `>_` resume button on the band |
+| `showMenuItem` | on | The right-click menu item(s) |
+| `showResumeItem` | off | *Copy resume command* in the right-click menu |
+| `copyOnCommand` | off | Every `/session-id` also copies the id |
+
+## Install
+
+At the prompt of a terminal session:
+
+```
+/plugin install session-id --marketplace charlesguse/claude-session-id
+```
+
+Answer `y` to add the marketplace, then pick a scope. User scope is the
+first choice.
+
+From a shell:
+
+```
+claude plugin install session-id --marketplace charlesguse/claude-session-id
+```
+
+In the desktop app, click **+** next to the prompt box, then **Plugins**, then
+**Add marketplace** with `charlesguse/claude-session-id`, then **Add plugin**.
+
+## Notes
+
+The id comes from the session's transcript file name. The mod has been tested
+in the desktop app's local sessions. Other surfaces, such as the terminal, VS
+Code and cloud sessions, are not tested yet.
+
+## License
+
+MIT

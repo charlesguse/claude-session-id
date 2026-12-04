@@ -1,0 +1,41 @@
+{
+  "name": "session-id",
+  "version": "0.3.0",
+  "description": "Shows the session id above the prompt, with buttons to copy the id or the resume command.",
+  "author": {
+    "name": "Charlie Guse"
+  },
+  "license": "MIT",
+  "userConfig": {
+    "showBand": {
+      "type": "boolean",
+      "title": "Show the band above the prompt",
+      "description": "A row with the session id and a copy button.",
+      "default": true
+    },
+    "showBandResume": {
+      "type": "boolean",
+      "title": "Show the resume button on the band",
+      "description": "A terminal icon (>_) on the band that copies claude --resume with the id.",
+      "default": false
+    },
+    "showMenuItem": {
+      "type": "boolean",
+      "title": "Show the right-click menu item",
+      "description": "Adds Copy Session ID to the right-click menu.",
+      "default": true
+    },
+    "showResumeItem": {
+      "type": "boolean",
+      "title": "Show Copy resume command in the right-click menu",
+      "description": "Adds a second menu item that copies claude --resume with the id.",
+      "default": false
+    },
+    "copyOnCommand": {
+      "type": "boolean",
+      "title": "Copy when /session-id runs",
+      "description": "Copy the id on every /session-id, without adding the word copy.",
+      "default": false
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "session-id",
+  "description": "The session-id mod for Claude Code: the session id in view, one click to copy.",
+  "owner": {
+    "name": "Charlie Guse"
+  },
+  "plugins": [
+    {
+      "name": "session-id",
+      "source": "./"
+    }
+  ]
+}
