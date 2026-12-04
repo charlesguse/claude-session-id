@@ -50,10 +50,11 @@ function shortId(): string {
   return id.startsWith('session_') ? '…' + id.slice(-8) : id.slice(0, 8)
 }
 
-// A variable counts as set unless it is missing, empty, 0 or false.
-async function isEnvOn($: any, name: string): Promise<boolean> {
+// A variable counts as set unless it is missing, empty, 0 or false, or its
+// read fails. Takes the read itself: $.env.get needs a literal name.
+async function isEnvOn(read: () => Promise<string | undefined>): Promise<boolean> {
   try {
-    const v = ((await $.env.get(name)) ?? '').trim().toLowerCase()
+    const v = ((await read()) ?? '').trim().toLowerCase()
     return v !== '' && v !== '0' && v !== 'false'
   } catch {
     return false
@@ -97,8 +98,8 @@ export const register: Register = (on, options) => {
   on('session.start', async ($, e, next) => {
     id = await findId($, e)
     isMouseOff =
-      (await isEnvOn($, 'CLAUDE_CODE_DISABLE_MOUSE')) ||
-      (await isEnvOn($, 'CLAUDE_CODE_DISABLE_MOUSE_CLICKS'))
+      (await isEnvOn(() => $.env.get('CLAUDE_CODE_DISABLE_MOUSE'))) ||
+      (await isEnvOn(() => $.env.get('CLAUDE_CODE_DISABLE_MOUSE_CLICKS')))
     await $.command.register({
       name: 'session-id',
       description: 'Print the session id (copy: also copy it; resume: copy the resume command)',
