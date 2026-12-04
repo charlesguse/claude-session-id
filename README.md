@@ -14,7 +14,9 @@ to run `/status` to find it. `/status` can't run mid-turn, and this mod still wo
   cloud id. The buttons
   still copy the full id.
 - **A right-click menu item** in the desktop app, *Copy Session ID*, plus an
-  optional *Copy resume command*.
+  optional *Copy resume command*. For now it appears in local sessions
+  only: in a cloud session the app does not ask mods for menu rows, so use
+  the band's button or `/session-id copy` there.
 - **`/session-id`** prints the id for you only. The model never sees it, and it
   costs no tokens. `/session-id copy` also copies the id, and
   `/session-id resume` copies the resume command.
@@ -57,7 +59,8 @@ In the desktop app, click **+** next to the prompt box, then **Plugins**, then
 In a cloud session the id is the one in the session's URL,
 `session_…`, and the resume command is `claude --teleport` with it.
 Everywhere else the id is the transcript file's name, the id
-`claude --resume` takes.
+`claude --resume` takes. That includes a `claude` you start from a shell
+inside a cloud session: it is a session of its own.
 
 The mod has been tested in the desktop app's local sessions and in cloud
 sessions. The terminal and VS Code are not tested yet.
