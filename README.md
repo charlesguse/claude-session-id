@@ -14,7 +14,9 @@ to run `/status` to find it. `/status` can't run mid-turn, and this mod still wo
   cloud id. The buttons
   still copy the full id.
 - **A right-click menu item** in the desktop app, *Copy Session ID*, plus an
-  optional *Copy resume command*.
+  optional *Copy resume command*. For now it appears in local sessions
+  only: in a cloud session the app does not ask mods for menu rows, so use
+  the band's button or `/session-id copy` there.
 - **`/session-id`** prints the id for you only. The model never sees it, and it
   costs no tokens. `/session-id copy` also copies the id, and
   `/session-id resume` copies the resume command.
