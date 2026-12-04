@@ -5,13 +5,24 @@ const TERMINAL = '>_' // terminal prompt: copies the resume command
 
 let id = ''
 
+// Whether this process was started from a shell that a Claude session runs:
+// such a shell sets these two, and the session's own process has neither.
+async function isNested($: any): Promise<boolean> {
+  return (
+    (await $.env.get('CLAUDECODE')) !== undefined ||
+    (await $.env.get('CLAUDE_CODE_CHILD_SESSION')) !== undefined
+  )
+}
+
 // In a cloud session, the id /status shows: the remote session id, which the
 // environment carries as `cse_<x>` and /status spells `session_<x>`. Otherwise
 // the transcript file's name; session.start's own session_id is the fallback.
+// A `claude` started inside a cloud session's shell inherits that variable
+// but is a session of its own, so it keeps its transcript id.
 async function findId($: any, e: any): Promise<string> {
   try {
     const remote = await $.env.get('CLAUDE_CODE_REMOTE_SESSION_ID')
-    if (remote?.startsWith('cse_')) return 'session_' + remote.slice(4)
+    if (remote?.startsWith('cse_') && !(await isNested($))) return 'session_' + remote.slice(4)
   } catch {}
   try {
     const info = await $.session.info()

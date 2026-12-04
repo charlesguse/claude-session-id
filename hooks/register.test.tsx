@@ -5,12 +5,12 @@ const CSE = 'cse_01Dxqcda3DTdRwnwXrWeUwwF'
 const SESSION = 'session_01Dxqcda3DTdRwnwXrWeUwwF'
 
 // Each hook here stands for the engine, beneath the plugin.
-function engine(on: any, remote: string | undefined) {
+function engine(on: any, remote: string | undefined, shell: Record<string, string> = {}) {
   on('command.register', () => ({ value: { command: 'session-id' } }))
   on('ui.status', () => ({ value: {} }))
   on('session.start', (_: any, e: any) => ({ cwd: e.cwd }))
   on('env.get', (_: any, e: any) => ({
-    value: e.name === 'CLAUDE_CODE_REMOTE_SESSION_ID' ? remote : undefined,
+    value: e.name === 'CLAUDE_CODE_REMOTE_SESSION_ID' ? remote : shell[e.name],
   }))
   on('session.info', () => ({
     value: { transcriptPath: `/root/.claude/projects/-x/${UUID}.jsonl` },
@@ -106,3 +106,11 @@ test('the band buttons copy the full id and the resume command', { options: { sh
   await ui.unmount()
   expect(copied).toEqual([SESSION, 'claude --teleport ' + SESSION])
 })
+
+// What a cloud session's shell hands a `claude` started in it, one at a time.
+for (const name of ['CLAUDECODE', 'CLAUDE_CODE_CHILD_SESSION']) {
+  test(`a claude started inside a cloud session keeps its own id (${name})`, async ($, on) => {
+    engine(on, CSE, { [name]: '1' })
+    expect(await shown($)).toBe('`' + UUID + '`')
+  })
+}
