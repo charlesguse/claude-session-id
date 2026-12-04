@@ -1,7 +1,7 @@
 {
   "name": "session-id",
   "displayName": "Session ID",
-  "version": "0.3.3",
+  "version": "0.3.4",
   "description": "Shows the session ID above the prompt, with buttons to copy the ID or the resume command.",
   "author": {
     "name": "Charlie Guse"
