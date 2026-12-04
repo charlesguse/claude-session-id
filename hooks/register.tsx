@@ -5,9 +5,14 @@ const TERMINAL = '>_' // terminal prompt: copies the resume command
 
 let id = ''
 
-// The session id is the transcript file's name; session.start's own
-// session_id is the fallback.
+// In a cloud session, the id /status shows: the remote session id, which the
+// environment carries as `cse_<x>` and /status spells `session_<x>`. Otherwise
+// the transcript file's name; session.start's own session_id is the fallback.
 async function findId($: any, e: any): Promise<string> {
+  try {
+    const remote = await $.env.get('CLAUDE_CODE_REMOTE_SESSION_ID')
+    if (remote?.startsWith('cse_')) return 'session_' + remote.slice(4)
+  } catch {}
   try {
     const info = await $.session.info()
     const m = /([0-9a-f-]{36})\.jsonl$/i.exec(info.transcriptPath ?? '')
