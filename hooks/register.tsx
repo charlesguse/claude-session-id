@@ -21,13 +21,26 @@ async function findId($: any, e: any): Promise<string> {
   return e?.session_id ?? ''
 }
 
+// The command that opens the session again from a terminal: a cloud session
+// is brought down with --teleport, any other is resumed by its transcript id.
+function resumeCommand(): string {
+  return id.startsWith('session_') ? `claude --teleport ${id}` : `claude --resume ${id}`
+}
+
+// The id in 8 characters. A transcript id's first group, as git does. A cloud
+// id starts with `session_` and then characters that sessions made close
+// together share, so its last 8 tell them apart.
+function shortId(): string {
+  return id.startsWith('session_') ? '…' + id.slice(-8) : id.slice(0, 8)
+}
+
 async function copy($: any, text: string, surface?: string) {
   const r = await $.ui.copy({ text, surface })
   await $.ui.toast(r.isCopied ? 'Copied' : `Copy failed: ${r.reason}`)
 }
 
 // What the band shows for a width in cells: the full label, then the id
-// alone, then its first 8 characters.
+// alone, then its short form.
 function bandText(columns: number | undefined, buttons: number): string {
   if (columns === undefined) return `Session ID: ${id}`
   // Each button with its padding and a margin, and a 30% allowance: the app's
@@ -36,8 +49,7 @@ function bandText(columns: number | undefined, buttons: number): string {
   const full = `Session ID: ${id}`
   if (room >= full.length) return full
   if (room >= id.length) return id
-  // Short form: the first 8 characters, the id's first group, as git does.
-  return id.slice(0, 8)
+  return shortId()
 }
 
 export const register: Register = (on, options) => {
@@ -63,8 +75,8 @@ export const register: Register = (on, options) => {
     const arg = (e.args ?? '').trim()
     const isResume = arg === 'resume'
     const isCopy = isResume || copyOnCommand || arg === 'copy'
-    if (isCopy) await copy($, isResume ? `claude --resume ${id}` : id)
-    const shown = isResume ? `claude --resume ${id}` : id
+    const shown = isResume ? resumeCommand() : id
+    if (isCopy) await copy($, shown)
     return {
       text: id ? `\`${shown}\`${isCopy ? ' (copied)' : ''}` : 'not found',
       isTextDisplayOnly: true,
@@ -85,7 +97,7 @@ export const register: Register = (on, options) => {
           <Button
             key="copy-resume"
             label={TERMINAL}
-            onPress={(p: any) => copy($, `claude --resume ${id}`, p.surface)}
+            onPress={(p: any) => copy($, resumeCommand(), p.surface)}
           />
         )}
       </Box>
@@ -104,7 +116,7 @@ export const register: Register = (on, options) => {
         {showResumeItem && (
           <Button
             key="copy-resume"
-            onPress={(p: any) => copy($, `claude --resume ${id}`, p.surface)}
+            onPress={(p: any) => copy($, resumeCommand(), p.surface)}
           >
             Copy resume command
           </Button>
