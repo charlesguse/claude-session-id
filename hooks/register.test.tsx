@@ -41,7 +41,7 @@ async function band($: any, columns: number): Promise<string | undefined> {
     plugin: 'session-id',
     surface: 'desktop',
     component: 'AbovePrompt',
-    props: {},
+    props: {} as any,
     viewport: { columns, rows: 40 },
   })
   const text = (await ui.find({ type: 'Text' }))?.text
@@ -98,7 +98,7 @@ test('the band buttons copy the full id and the resume command', { options: { sh
     plugin: 'session-id',
     surface: 'desktop',
     component: 'AbovePrompt',
-    props: {},
+    props: {} as any,
     viewport: { columns: 30, rows: 40 },
   })
   await ui.press({ key: 'copy' })
@@ -114,3 +114,19 @@ for (const name of ['CLAUDECODE', 'CLAUDE_CODE_CHILD_SESSION']) {
     expect(await shown($)).toBe('`' + UUID + '`')
   })
 }
+
+test('an empty marker does not count as nested', async ($, on) => {
+  engine(on, CSE, { CLAUDECODE: '' })
+  expect(await shown($)).toBe('`' + SESSION + '`')
+})
+
+test('a marker that cannot be read leaves the cloud id', async ($, on) => {
+  on('command.register', () => ({ value: { command: 'session-id' } }))
+  on('ui.status', () => ({ value: {} }))
+  on('session.start', (_: any, e: any) => ({ cwd: e.cwd }))
+  on('env.get', (_: any, e: any) => {
+    if (e.name !== 'CLAUDE_CODE_REMOTE_SESSION_ID') throw new Error('unreadable')
+    return { value: CSE }
+  })
+  expect(await shown($)).toBe('`' + SESSION + '`')
+})

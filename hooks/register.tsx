@@ -6,12 +6,14 @@ const TERMINAL = '>_' // terminal prompt: copies the resume command
 let id = ''
 
 // Whether this process was started from a shell that a Claude session runs:
-// such a shell sets these two, and the session's own process has neither.
+// such a shell sets these two to 1, and the session's own process has neither.
+// A read that fails counts as not set, so a cloud session keeps its cloud id.
 async function isNested($: any): Promise<boolean> {
-  return (
-    (await $.env.get('CLAUDECODE')) !== undefined ||
-    (await $.env.get('CLAUDE_CODE_CHILD_SESSION')) !== undefined
-  )
+  try {
+    return !!(await $.env.get('CLAUDECODE')) || !!(await $.env.get('CLAUDE_CODE_CHILD_SESSION'))
+  } catch {
+    return false
+  }
 }
 
 // In a cloud session, the id /status shows: the remote session id, which the
