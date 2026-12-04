@@ -1,7 +1,7 @@
 {
   "extraKnownMarketplaces": {
     "session-id": {
-      "source": { "source": "github", "repo": "charlesguse/claude-session-id", "ref": "fix-cloud-session-id" }
+      "source": { "source": "github", "repo": "charlesguse/claude-session-id", "ref": "main" }
     }
   },
   "enabledPlugins": { "session-id@session-id": true }
