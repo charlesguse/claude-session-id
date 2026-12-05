@@ -1,0 +1,33 @@
+name: Test
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      # The tests need no sign-in, model or network: no secret is used.
+      - name: Install Claude Code
+        run: |
+          curl -fsSL https://claude.ai/install.sh | bash
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+        env:
+          DISABLE_AUTOUPDATER: '1'
+
+      - name: Show version
+        run: claude --version
+
+      - name: Validate the plugin
+        run: claude plugin validate .
+
+      - name: Run the mod's tests
+        run: claude plugin test .

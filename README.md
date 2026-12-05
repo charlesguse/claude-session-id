@@ -62,8 +62,20 @@ Everywhere else the id is the transcript file's name, the id
 `claude --resume` takes. That includes a `claude` you start from a shell
 inside a cloud session: it is a session of its own.
 
-The mod has been tested in the desktop app's local sessions and in cloud
-sessions. The terminal and VS Code are not tested yet.
+### Buttons in the terminal
+
+The terminal only passes clicks to Claude Code in its fullscreen renderer, so
+the band's buttons only appear there. In the classic renderer the band shows
+the id alone, and `/session-id copy` copies it.
+
+To turn on clicks, run `/tui fullscreen` in any session. Claude Code saves the
+choice and restarts in the fullscreen renderer. `/tui default` switches back.
+The buttons also stay hidden while `CLAUDE_CODE_DISABLE_MOUSE` or
+`CLAUDE_CODE_DISABLE_MOUSE_CLICKS` is set, since those turn clicks off. See
+[Fullscreen rendering](https://code.claude.com/docs/en/fullscreen) for more.
+
+The mod has been tested in the desktop app's local sessions, in cloud
+sessions, and in the terminal on Windows. VS Code is not tested yet.
 
 ## License
 

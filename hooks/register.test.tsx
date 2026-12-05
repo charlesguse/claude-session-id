@@ -130,3 +130,68 @@ test('a marker that cannot be read leaves the cloud id', async ($, on) => {
   })
   expect(await shown($)).toBe('`' + SESSION + '`')
 })
+
+// Whether the band draws its copy button, on a surface and renderer.
+async function hasCopyButton($: any, surface: string, isFullscreen?: boolean): Promise<boolean> {
+  await $.session.start({ cwd: '/', surface, isInteractive: true })
+  const ui = await $.ui.mount({
+    plugin: 'session-id',
+    surface,
+    component: 'AbovePrompt',
+    props: {} as any,
+    viewport: { columns: 200, rows: 40, ...(isFullscreen !== undefined && { isFullscreen }) },
+  })
+  const button = await ui.find({ type: 'Button' })
+  await ui.unmount()
+  return button !== undefined && button !== null
+}
+
+test('the desktop app always shows the copy button', async ($, on) => {
+  engine(on, undefined)
+  expect(await hasCopyButton($, 'desktop')).toBe(true)
+})
+
+test('the terminal shows the copy button in the fullscreen renderer', async ($, on) => {
+  engine(on, undefined)
+  expect(await hasCopyButton($, 'terminal', true)).toBe(true)
+})
+
+test('the terminal hides the copy button in the classic renderer', async ($, on) => {
+  engine(on, undefined)
+  expect(await hasCopyButton($, 'terminal', false)).toBe(false)
+})
+
+for (const name of ['CLAUDE_CODE_DISABLE_MOUSE', 'CLAUDE_CODE_DISABLE_MOUSE_CLICKS']) {
+  test(`the terminal hides the copy button when ${name} is set`, async ($, on) => {
+    engine(on, undefined, { [name]: '1' })
+    expect(await hasCopyButton($, 'terminal', true)).toBe(false)
+  })
+}
+
+test('a mouse variable set to 0 keeps the copy button', async ($, on) => {
+  engine(on, undefined, { CLAUDE_CODE_DISABLE_MOUSE: '0' })
+  expect(await hasCopyButton($, 'terminal', true)).toBe(true)
+})
+
+test('a terminal viewport that does not name its renderer keeps the copy button', async ($, on) => {
+  engine(on, undefined)
+  expect(await hasCopyButton($, 'terminal')).toBe(true)
+})
+
+// Claude Code reads these flags as 1/true/yes/on or 0/false/no/off.
+for (const value of ['no', 'off', 'False']) {
+  test(`a mouse variable set to ${value} keeps the copy button`, async ($, on) => {
+    engine(on, undefined, { CLAUDE_CODE_DISABLE_MOUSE: value })
+    expect(await hasCopyButton($, 'terminal', true)).toBe(true)
+  })
+}
+
+test('a mouse variable set to yes hides the copy button', async ($, on) => {
+  engine(on, undefined, { CLAUDE_CODE_DISABLE_MOUSE: 'yes' })
+  expect(await hasCopyButton($, 'terminal', true)).toBe(false)
+})
+
+test('CLAUDE_CODE_DISABLE_MOUSE=0 overrides CLAUDE_CODE_DISABLE_MOUSE_CLICKS', async ($, on) => {
+  engine(on, undefined, { CLAUDE_CODE_DISABLE_MOUSE: '0', CLAUDE_CODE_DISABLE_MOUSE_CLICKS: '1' })
+  expect(await hasCopyButton($, 'terminal', true)).toBe(true)
+})
