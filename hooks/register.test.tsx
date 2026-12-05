@@ -172,3 +172,26 @@ test('a mouse variable set to 0 keeps the copy button', async ($, on) => {
   engine(on, undefined, { CLAUDE_CODE_DISABLE_MOUSE: '0' })
   expect(await hasCopyButton($, 'terminal', true)).toBe(true)
 })
+
+test('a terminal viewport that does not name its renderer keeps the copy button', async ($, on) => {
+  engine(on, undefined)
+  expect(await hasCopyButton($, 'terminal')).toBe(true)
+})
+
+// Claude Code reads these flags as 1/true/yes/on or 0/false/no/off.
+for (const value of ['no', 'off', 'False']) {
+  test(`a mouse variable set to ${value} keeps the copy button`, async ($, on) => {
+    engine(on, undefined, { CLAUDE_CODE_DISABLE_MOUSE: value })
+    expect(await hasCopyButton($, 'terminal', true)).toBe(true)
+  })
+}
+
+test('a mouse variable set to yes hides the copy button', async ($, on) => {
+  engine(on, undefined, { CLAUDE_CODE_DISABLE_MOUSE: 'yes' })
+  expect(await hasCopyButton($, 'terminal', true)).toBe(false)
+})
+
+test('CLAUDE_CODE_DISABLE_MOUSE=0 overrides CLAUDE_CODE_DISABLE_MOUSE_CLICKS', async ($, on) => {
+  engine(on, undefined, { CLAUDE_CODE_DISABLE_MOUSE: '0', CLAUDE_CODE_DISABLE_MOUSE_CLICKS: '1' })
+  expect(await hasCopyButton($, 'terminal', true)).toBe(true)
+})
